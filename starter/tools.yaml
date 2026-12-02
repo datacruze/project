@@ -1,0 +1,25 @@
+sources:
+  betty:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: ${MYSQL_PORT:3306}
+    database: betty
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+    queryParams:
+      tls: "skip-verify"
+
+tools:
+  get-product-price:
+    kind: mysql-sql
+    source: betty
+    description: Gets the price of a product from Betty's Bird Boutique by product name.
+    parameters:
+      - name: product_name
+        type: string
+        description: The exact or partial name of the product whose price should be retrieved.
+    statement: |
+      SELECT id, product_name, price
+      FROM products
+      WHERE LOWER(product_name) LIKE LOWER(CONCAT('%', ?, '%'))
+      ORDER BY product_name;
